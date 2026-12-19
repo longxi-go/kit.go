@@ -16,6 +16,7 @@ go get github.com/longxi-go/kit.go/pkg/stopwatch
 | --- | --- |
 | `pkg/stopwatch` | Measure sequential tasks and cumulative elapsed time. |
 | `pkg/stringz` | Build strings with single-goroutine or synchronized access. |
+| `pkg/datetime` | Convert fixed time units and format or parse a documented Java-style pattern subset. |
 
 ## Examples
 
@@ -85,3 +86,40 @@ formatter and golangci-lint.
 make setup
 make check
 ```
+
+## Date and time
+
+`pkg/datetime` keeps `time.Time` and `time.Duration` as the underlying Go
+types. `TimeUnit` provides fixed-unit conversion, including a 24-hour `Days`
+unit. `DateTimeFormatter` compiles the supported Java-style pattern subset at
+construction time and is immutable after construction.
+
+```go
+import (
+	"time"
+
+	"github.com/longxi-go/kit.go/pkg/datetime"
+)
+
+formatter, err := datetime.New("yyyy-MM-dd HH:mm:ss XXX")
+if err != nil {
+	panic(err)
+}
+
+text := formatter.Format(time.Now())
+parsed, err := formatter.Parse(text)
+if err != nil {
+	panic(err)
+}
+_ = parsed
+```
+
+The formatter uses English month and weekday names. In a compact pattern, a
+continuous run of digits can contain at most one variable-width field. For
+example, `yyyyMMddHHmmss` is valid. Use a separator in patterns such as `Mdd-H`
+to make the field boundaries explicit. `yyyy` uses a leading `+` for years of
+era above 9999. The offset forms `X`, `XX`, `XXX`, and `Z` have minute precision.
+
+`Unix` and `FromUnix` return `ErrUnixOutOfRange` for timestamps outside the
+destination's range. For seconds, the UTC calendar fields must also survive a
+round trip through `time.Date` on the current architecture.
