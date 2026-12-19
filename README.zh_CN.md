@@ -7,16 +7,48 @@
 安装所需的包：
 
 ```sh
-go get github.com/longxi-go/kit.go/pkg/stringz
+go get github.com/longxi-go/kit.go/pkg/stopwatch
 ```
 
 ## 包
 
 | 包 | 用途 |
 | --- | --- |
+| `pkg/stopwatch` | 统计顺序任务及累计耗时。 |
 | `pkg/stringz` | 提供单协程和并发安全的字符串构建器。 |
 
 ## 示例
+
+依次测量任务，读取累计耗时与已保留的任务数。
+
+```go
+package main
+
+import (
+	"fmt"
+	"log"
+
+	"github.com/longxi-go/kit.go/pkg/stopwatch"
+)
+
+func main() {
+	watch := stopwatch.New("startup")
+	if err := watch.Start("load configuration"); err != nil {
+		log.Fatal(err)
+	}
+	if err := watch.Stop(); err != nil {
+		log.Fatal(err)
+	}
+	if err := watch.Start("prepare routes"); err != nil {
+		log.Fatal(err)
+	}
+	if err := watch.Stop(); err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(watch.Total())
+	fmt.Println(watch.TaskCount())
+}
+```
 
 通过链式追加构建字符串：
 
